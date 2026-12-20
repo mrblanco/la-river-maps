@@ -659,6 +659,8 @@ html,body{height:100%;margin:0;font:13px/1.4 system-ui,-apple-system,Segoe UI,sa
 h1{font-size:14px;margin:0 0 2px} h2{font-size:12px;margin:10px 0 3px;text-transform:uppercase;letter-spacing:.04em;color:#5a6675}
 table{border-collapse:collapse;width:100%} td,th{padding:2px 4px;text-align:right;font-variant-numeric:tabular-nums} th{color:#5a6675;font-weight:600;font-size:11px} td:first-child,th:first-child{text-align:left}
 th.hl,td.hl{background:#fdeaea;color:#8c1620} small{color:#667}
+tr.sep td{height:5px;padding:0;border-top:1px solid #e3e8ee}
+th .mi{display:block;font-weight:400;color:#8a94a0;font-size:10px;letter-spacing:0;text-transform:none}
 select{width:100%;font:12px system-ui;padding:3px;border:1px solid #c5ced8;border-radius:6px;background:#fff}
 .gh{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#5a6675;margin:9px 0 4px;display:flex;justify-content:space-between}.gh b{color:#1d2530;letter-spacing:0}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
@@ -781,9 +783,10 @@ confirm it against the Metro board file before citing it as adopted policy.</p>
 <ul>
 <li><b>Fatal / severe counts are crashes</b>, classified by the worst injury in that crash &mdash; not victim totals.</li>
 <li><b>Harm index</b> = 10&times;killed + 5&times;severe + 2&times;visible injury + 1&times;complaint of pain.</li>
-<li><b>The two scopes nest.</b> "Remaining gap in LPA" is the 2.5-mi stretch Metro's draft leaves out;
-"DTLA gap" is that stretch <i>plus</i> IOS-North and IOS-South &mdash; the whole ~7.6-mi gap. A crash beside the
-remaining gap is therefore counted in <b>both</b> columns of the comparison table, which do not sum.
+<li><b>The comparison table is part and whole, not two separate groups.</b> "DTLA gap" is the whole
+~7.6-mile gap. "Remaining gap in LPA" is the 2.5-mile stretch <i>inside</i> it that Metro's draft leaves to the
+City. Every crash counted in the LPA column is also counted in the DTLA column, so <b>the two columns must never
+be added together</b>; compare them instead, or read the LPA column as a share of the DTLA one.
 Each column counts crashes within the selected buffer of that stretch's own centreline (the <b>overlap</b>
 convention). An earlier version of this map assigned each crash to a single nearest segment, which gives
 <i>lower</i> counts for the remaining gap (187 rather than 278 at 0.5 mi); the two are not comparable.</li>
@@ -875,16 +878,17 @@ const DTLALEN=Object.values(SEGLEN).reduce((a,b)=>a+b,0);
 function stats(){const f=base_filt(),d=radius(),cols=[['lpa','Remaining gap<br>in LPA',SEGLEN[1]],['dtla','DTLA gap<br>(whole)',DTLALEN]];
  const cell=(sc,fn,L)=>fn(D.filter(r=>f(r)&&dOf(r,sc)<=d),L);
  const row=(lab,fn)=>`<tr><td>${lab}</td>`+cols.map(([sc,,L])=>`<td class="${sc=='lpa'?'hl':''}">${cell(sc,fn,L)}</td>`).join('')+'</tr>';
+ // Counts first, then the per-mile rates (which need the mileage in the header to make sense).
  document.getElementById('stats').innerHTML=`<table>
- <tr><th>Current filter &middot; &le;${d} mi</th>`+cols.map(([sc,t])=>`<th class="${sc=='lpa'?'hl':''}">${t}</th>`).join('')+`</tr>
- ${row('Miles of river',(a,L)=>L.toFixed(2))}
+ <tr><th>Current filter &middot; &le;${d} mi</th>`+cols.map(([sc,t,L])=>`<th class="${sc=='lpa'?'hl':''}">${t}<br><span class="mi">${L.toFixed(2)} mi of river</span></th>`).join('')+`</tr>
  ${row('Crashes',a=>a.length.toLocaleString())}
- ${row('<b>Crashes per mile</b>',(a,L)=>'<b>'+(a.length/L).toFixed(0)+'</b>')}
  ${row('People killed',a=>a.reduce((s,r)=>s+r.k,0))}
  ${row('Severely injured',a=>a.reduce((s,r)=>s+r.si,0))}
- ${row('Killed+severe per mile',(a,L)=>(a.reduce((s,r)=>s+r.k+r.si,0)/L).toFixed(1))}
  ${row('Hit &amp; run',a=>a.filter(r=>r.hr).length)}
- </table><small><b>The two columns nest.</b> The remaining gap in the LPA is part of the DTLA gap, so its crashes are counted in <i>both</i> columns &mdash; the columns do not sum. Each counts crashes within ${d} mi of that stretch's own centreline.</small>`}
+ <tr class="sep"><td>&nbsp;</td><td></td><td></td></tr>
+ ${row('<b>Crashes per mile</b>',(a,L)=>'<b>'+(a.length/L).toFixed(0)+'</b>')}
+ ${row('Killed+severe per mile',(a,L)=>(a.reduce((s,r)=>s+r.k+r.si,0)/L).toFixed(1))}
+ </table><small><b>Part and whole, not two groups.</b> The right column is the <i>whole</i> ${DTLALEN.toFixed(1)}-mile DTLA gap. The left column is the ${SEGLEN[1].toFixed(1)}-mile stretch <i>inside</i> it that Metro's draft leaves out. Every crash in the left column is also counted in the right one, so the two columns should never be added together.</small>`}
 function legend(Z){document.getElementById('hw').style.display=document.getElementById('lh').checked?'block':'none';
  const sz={1:9,2:6.5,3:4.5,4:3.5},d=s=>Math.max(5,2*sz[s]*Z);
  const dots=[[1,'Fatal'],[2,'Severe injury'],[3,'Visible injury'],[4,'Complaint of pain']].map(([k,l])=>`<div class="row"><span style="width:20px;text-align:center"><span class="dot" style="width:${d(k)}px;height:${d(k)}px;background:#aaa;border:${k<3?'1.6px solid #111':'.6px solid #fff;outline:1px solid #bbb'}"></span></span>${l}</div>`).join('');

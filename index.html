@@ -2,19 +2,79 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LA River Path Gap — interactive maps</title>
 <style>
-body{font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d2530;max-width:640px;margin:3em auto;padding:0 1.2em}
-h1{font-size:1.4em;margin-bottom:.2em} p{color:#444}
-ul{padding-left:1.1em} li{margin:.7em 0}
-a{color:#b3122a} small{color:#666}
+body{font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;color:#1d2530;max-width:760px;margin:3em auto;padding:0 1.2em}
+h1{font-size:1.5em;margin-bottom:.1em} h2{font-size:1.05em;margin:2em 0 .4em;color:#5a6675;
+  text-transform:uppercase;letter-spacing:.05em;font-size:.8em}
+p{color:#3d4752} a{color:#b3122a}
+.v{border:1px solid #e3e8ee;border-radius:8px;padding:.9em 1.1em;margin:.7em 0}
+.v.cur{border-color:#c1121f;background:#fdf6f6}
+.v h3{margin:0 0 .2em;font-size:1em} .v .d{color:#8a94a0;font-size:.82em}
+.v ul{margin:.5em 0 0;padding-left:1.1em;font-size:.9em;color:#3d4752} .v li{margin:.2em 0}
+.tag{display:inline-block;background:#c1121f;color:#fff;border-radius:999px;
+  padding:1px 8px;font-size:.7em;letter-spacing:.04em;vertical-align:2px;margin-left:.4em}
+.warn{background:#fff8e6;border:1px solid #f0d99b;border-radius:8px;padding:.8em 1.1em;font-size:.9em}
+small{color:#8a94a0}
 </style></head><body>
+
 <h1>LA River Path Gap — interactive maps</h1>
 <p>Bicycle and pedestrian crashes along the unfinished stretch of the LA River path.
 Data: TIMS/SWITRS, 8 Nov 2016 – 31 Mar 2026.</p>
+
+<h2>Always-current links</h2>
+<p>These always point at the newest version. Use them for anything embedded in a page.</p>
+<div class="v cur">
+<h3><a href="metro-gap-map.html">Metro draft proposal &amp; the gap it leaves out</a> <span class="tag">LATEST</span></h3>
+<div class="d">Currently v3</div>
+</div>
+<div class="v">
+<h3><a href="la-river-gap-map.html">Full corridor: the 7.6-mile gap, hot spots, heatmap</a></h3>
+</div>
+<div class="v">
+<h3><a href="density-speed-report.html">Density, speed and vehicle-type analysis</a></h3>
+</div>
+
+<h2>Frozen versions</h2>
+<p>Each keeps its own permanent link, so a version you have shared or cited will not change
+under you.</p>
+
+<div class="v cur">
+<h3>v3 — <a href="v3/metro-gap-map.html">Metro gap map</a> <span class="tag">CURRENT</span></h3>
+<div class="d">19 December 2026</div>
 <ul>
-<li><a href="metro-gap-map.html">Metro draft proposal and the skipped 2.5-mile stretch</a></li>
-<li><a href="la-river-gap-map.html">Full corridor: the 7.6-mile gap, hot spots and heatmap</a></li>
-<li><a href="density-speed-report.html">Density, speed and vehicle-type analysis</a></li>
+<li>Comparison table reordered: crashes, people killed, severely injured, hit &amp; run, then the per-mile rates.</li>
+<li>Mileage moved from a table row into the column headers.</li>
+<li>Plainer wording for how the two columns relate.</li>
 </ul>
-<p><small>These pages are embedded elsewhere via iframe. Basemap tiles are served by Esri;
-everything else in each file is self-contained.</small></p>
+</div>
+
+<div class="v">
+<h3>v2 — <a href="v2/metro-gap-map.html">Metro gap map</a></h3>
+<div class="d">17 December 2026</div>
+<ul>
+<li>Segment control became two nested scopes: <b>Remaining gap in LPA</b> and <b>DTLA gap (whole)</b>.</li>
+<li>Buffers 0.5 and 1 mi; the 0.25-mi option removed.</li>
+<li>Access points changed from orange (it clashed with the pedestrian crash dot).</li>
+</ul>
+</div>
+
+<div class="v">
+<h3>v1 — <a href="v1/metro-gap-map.html">Metro gap map</a></h3>
+<div class="d">12 December 2026</div>
+<ul>
+<li>First published version: three separate segments (Skipped 2.5 mi, IOS-North, IOS-South), 0.5 / 0.25-mi buffers.</li>
+</ul>
+</div>
+
+<p class="warn"><b>Do not mix numbers across versions.</b> v1 counted each crash against its single
+nearest segment; v2 and v3 count every crash within the chosen distance of the stretch being looked at.
+The same 2.5-mile stretch therefore reads <b>187 crashes in v1</b> and <b>278 in v2 and v3</b> at a
+0.5-mile buffer. Both are correct under their own rule, and neither is a correction of the other —
+but quoting one against the other will look like an error. Each map states its own rule.</p>
+
+<p>Other maps are also frozen in <code>v1/</code>, <code>v2/</code> and <code>v3/</code>, though only the
+Metro gap map changed between them.</p>
+
+<p><small>Each HTML file is self-contained — the crash data and the mapping library are embedded.
+Only the background map tiles are fetched, from Esri.
+Full data provenance is in each map's &ldquo;Where this data comes from&rdquo; panel.</small></p>
 </body></html>
