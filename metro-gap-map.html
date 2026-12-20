@@ -713,17 +713,13 @@ select{width:100%;font:12px system-ui;padding:3px;border:1px solid #c5ced8;borde
 <div class="dual"><input type="range" id="y0" min="2016" max="2026" value="2016"><input type="range" id="y1" min="2016" max="2026" value="2026"></div>
 <div class="gh">Buffer</div><div class="chips">
 <label class="chip"><input type="radio" name="d" value="0.5" checked><span>&le; 0.5 mi</span></label>
-<label class="chip"><input type="radio" name="d" value="1"><span>&le; 1 mi</span></label>
-<label class="chip"><input type="checkbox" id="trk"><span>Trucks only</span></label></div>
+<label class="chip"><input type="radio" name="d" value="1"><span>&le; 1 mi</span></label></div>
 <div class="gh">Layers</div><div class="chips">
 <label class="chip"><input type="checkbox" id="lp" checked><span>Points</span></label>
 <label class="chip"><input type="checkbox" id="lh"><span>Heatmap</span></label>
-<label class="chip"><input type="checkbox" id="lb" checked><span>Buffer</span></label>
-<label class="chip"><input type="checkbox" id="la" checked><span><i style="background:#fff;border:2px solid #2b2d42"></i>Access pts</span></label></div>
+<label class="chip"><input type="checkbox" id="lb" checked><span>Buffer</span></label></div>
 <select id="hw" title="Heatmap weighting" style="display:none;margin-top:6px"><option value="hi">Heat weight: harm index</option><option value="n">Heat weight: crash count</option></select>
-<div class="gh">Export &amp; sources</div>
-<button class="btn" id="exf">&darr; Download crashes shown now (CSV)</button>
-<button class="btn" id="exa">&darr; Download all crashes in this map (CSV)</button>
+<div class="gh">Sources</div>
 <button class="btn" id="exs">&#9432; Where this data comes from</button>
 <div class="gh">Basemap</div><select id="bm"><option value="gray">Light gray</option><option value="street">Streets</option><option value="sat">Satellite</option></select>
 <div class="gh">View</div><div class="chips"><label class="chip"><input type="checkbox" id="zg" checked><span>Zoom to skipped gap</span></label></div>
@@ -858,7 +854,7 @@ L.geoJSON(GEO.metro_segments,{filter:isGap,style:{color:'#fff',weight:15,opacity
 const segL=L.geoJSON(GEO.metro_segments,{style:f=>isGap(f)?{color:'#c1121f',weight:8,opacity:1}:{color:'#4c6b57',weight:7,opacity:.9},
  onEachFeature:(f,l)=>l.bindTooltip(`<b>${isGap(f)?'SKIPPED — not a Metro project':'Metro builds this'}</b><br>${f.properties.segment.replace(/ \(.*\)/,'')}: ${f.properties.termini}<br>${f.properties.length_mi} mi measured along the river`,{sticky:true})}).addTo(map);
 const accL=L.geoJSON(GEO.metro_access_points,{pointToLayer:(f,ll)=>L.marker(ll,{zIndexOffset:800,icon:L.divIcon({className:'',html:'<div class="ap"></div>',iconSize:[13,13],iconAnchor:[6.5,6.5]})})
- .bindTooltip(`<b>${f.properties.name}</b><br>${f.properties.ios} access point`,{direction:'top',offset:[0,-7]})}).addTo(map);
+ .bindTooltip(`<b>${f.properties.name}</b><br>${f.properties.ios} access point`,{direction:'top',offset:[0,-7]})});   // access points not drawn in this variant
 L.geoJSON(GEO.remaining_gap_termini,{pointToLayer:(f,ll)=>L.marker(ll,{zIndexOffset:900,icon:L.divIcon({className:'',html:`<div class="tb">${f.properties.name.startsWith('Broadway')?'N':'S'}</div>`,iconSize:[19,19],iconAnchor:[9.5,9.5]})})
  .bindTooltip(`Skipped-gap ${f.properties.name.startsWith('Broadway')?'north':'south'} end: ${f.properties.name}`,{direction:'top',offset:[0,-10]})}).addTo(map);
 const fit=()=>map.fitBounds(L.geoJSON(bufGeo(),{filter:f=>document.getElementById('zg').checked?isGap(f):true}).getBounds(),{padding:[20,20]});
@@ -867,7 +863,7 @@ document.getElementById('zg').onchange=fit;
 const JET={0:'#00007f',.125:'#0000ff',.375:'#00ffff',.5:'#7fff7f',.625:'#ffff00',.875:'#ff0000',1:'#7f0000'};
 const pts=L.layerGroup().addTo(map);let heat=null;
 const q=s=>[...document.querySelectorAll(s)];
-const y0e=document.getElementById('y0'),y1e=document.getElementById('y1'),trk=document.getElementById('trk');
+const y0e=document.getElementById('y0'),y1e=document.getElementById('y1'),trk={checked:false};   // truck filter removed in this variant
 // Everything EXCEPT distance; each scope applies its own distance test (they nest).
 function base_filt(){const m=q('.m:checked').map(x=>+x.value),s=q('.s:checked').map(x=>+x.value),y0=+y0e.value,y1=+y1e.value,t=trk.checked;
  return r=>m.includes(r.cat)&&s.includes(r.sev)&&r.yr>=y0&&r.yr<=y1&&(!t||r.truck)}
@@ -888,24 +884,18 @@ function stats(){const f=base_filt(),d=radius(),cols=[['lpa','Remaining gap<br>i
  <tr class="sep"><td>&nbsp;</td><td></td><td></td></tr>
  ${row('<b>Crashes per mile</b>',(a,L)=>'<b>'+(a.length/L).toFixed(0)+'</b>')}
  ${row('Killed+severe per mile',(a,L)=>(a.reduce((s,r)=>s+r.k+r.si,0)/L).toFixed(1))}
- </table><small><b>Part and whole, not two groups.</b> The right column is the <i>whole</i> ${DTLALEN.toFixed(1)}-mile DTLA gap. The left column is the ${SEGLEN[1].toFixed(1)}-mile stretch <i>inside</i> it that Metro's draft leaves out. Every crash in the left column is also counted in the right one, so the two columns should never be added together.</small>`}
+ </table><small>LPA is subset of DTLA gap (whole), so the two columns should not be added together</small>`}
 function legend(Z){document.getElementById('hw').style.display=document.getElementById('lh').checked?'block':'none';
  const sz={1:9,2:6.5,3:4.5,4:3.5},d=s=>Math.max(5,2*sz[s]*Z);
  const dots=[[1,'Fatal'],[2,'Severe injury'],[3,'Visible injury'],[4,'Complaint of pain']].map(([k,l])=>`<div class="row"><span style="width:20px;text-align:center"><span class="dot" style="width:${d(k)}px;height:${d(k)}px;background:#aaa;border:${k<3?'1.6px solid #111':'.6px solid #fff;outline:1px solid #bbb'}"></span></span>${l}</div>`).join('');
- let h=`<h2>Metro draft proposal</h2>
- <div class="row"><span class="ln" style="border-top:7px solid #c1121f"></span><span><b>Remaining gap in LPA</b> &mdash; Broadway/Spring&nbsp;&rarr;&nbsp;Sixth St, left to the City's existing bike network (Metro's "skipped 2.5 mi")</span></div>
- <div class="row"><span class="ln" style="border-top:6px solid #4c6b57"></span>IOS-North &amp; IOS-South &mdash; the path Metro would build</div>
- <div class="row"><span class="ap" style="flex:none"></span>Access point named on the Metro slide (approximate)</div>
- <div class="row" style="margin-top:6px"><small>Showing crashes within <b>${radius()} mi</b> of <b>${scope()=='lpa'?'the remaining gap in the LPA' : 'the whole DTLA gap'}</b>.</small></div>
- <div class="row"><span class="tb" style="flex:none">N</span><span class="tb" style="flex:none">S</span>Ends of the skipped stretch</div>
- <div class="row"><span class="ln" style="border-top:3px solid #3b8fd0"></span>LA River</div>
- <div class="row"><span class="dot" style="width:12px;height:12px;background:#c1121f22;border:1.6px dashed #c1121f"></span>${radius()}-mi crash buffer (red = remaining gap in LPA)</div>
- <hr><h2>Crash points</h2><small>Size = worst injury in the crash (not harm index). Black outline = fatal / severe. Color = crash type:</small>
- <div class="row" style="margin-top:4px"><span class="dot" style="width:11px;height:11px;background:#e8710a;border:1px solid #222"></span>Pedestrian <span class="dot" style="width:11px;height:11px;background:#1a9850;border:1px solid #222"></span>Bicycle <span class="dot" style="width:11px;height:11px;background:#7b2cbf;border:1px solid #222"></span>Both</div>${dots}`;
+ let h=`<h2>Crash points</h2><small>Size = worst injury in the crash (not harm index). Black outline = fatal / severe. Color = crash type:</small>
+ <div class="row" style="margin-top:4px"><span class="dot" style="width:11px;height:11px;background:#e8710a;border:1px solid #222"></span>Pedestrian <span class="dot" style="width:11px;height:11px;background:#1a9850;border:1px solid #222"></span>Bicycle <span class="dot" style="width:11px;height:11px;background:#7b2cbf;border:1px solid #222"></span>Both</div>${dots}
+ <hr><div class="row"><span class="tb" style="flex:none">N</span><span class="tb" style="flex:none">S</span>Ends of the skipped stretch</div>
+ <div class="row"><span class="ln" style="border-top:3px solid #3b8fd0"></span>LA River</div>`;
  if(document.getElementById('lh').checked){const n=document.getElementById('hw').value=='n';
   h+=`<hr><h2>Heatmap &middot; ${n?'crash frequency':'harm index'}</h2><div class="bar"></div><div class="lab"><span>low</span><span>${n?'more crashes':'more severe harm'}</span><span>high</span></div>
   <small>${n?'Each crash counts 1.':'10&middot;killed + 5&middot;severe + 2&middot;visible + 1&middot;pain per crash.'} Colors are relative to the current filter (jet scale), not absolute counts.</small>`}
- h+=`<hr><small>TIMS/SWITRS pedestrian &amp; bicycle crashes, 11/8/2016&ndash;3/31/2026, within ${radius()} mi of the stretch selected above. One-party crashes removed; crashes without coordinates not shown. Segment ends are the Broadway/Spring and 6th St river crossings; lengths are measured along the OpenStreetMap river line, which runs ~6% short of Metro's stated mileage.</small>`;
+ h+='<hr><small>TIMS/SWITRS pedestrian &amp; bicycle crashes, 11/8/2016&ndash;3/31/2026</small>';
  document.getElementById('legend').innerHTML=h;fitPanels()}
 // The legend (top-left) and the stats table (bottom-left) overlap horizontally, so cap the legend's
 // height at whatever is left above the stats panel. The stats panel's height changes with the filter,
@@ -930,7 +920,6 @@ y0e.oninput=y1e.oninput=e=>{if(+y0e.value>+y1e.value){(e.target==y0e?y1e:y0e).va
  document.getElementById('y0l').textContent=y0e.value;document.getElementById('y1l').textContent=y1e.value;draw()};
 q('.m,.s,[name=g],[name=d],#trk,#lp,#lh,#hw,#lb').forEach(x=>x.onchange=draw);
 q('[name=d],[name=g]').forEach(x=>x.addEventListener('change',fit));
-document.getElementById('la').onchange=e=>e.target.checked?accL.addTo(map):map.removeLayer(accL);
 // ---- CSV export -------------------------------------------------------------
 const COLS=[['case_id','TIMS CASE_ID'],['date','Date'],['time','Time (HHMM)'],['cat','Crash type'],['sev','Worst injury'],
  ['k','Killed'],['si','Severely injured'],['vi','Visible injury'],['pn','Complaint of pain'],['hi','Harm index'],
@@ -948,8 +937,6 @@ function csv(recs,name){
  const body=[COLS.map(c=>esc(c[1])).join(',')].concat(recs.map(r=>COLS.map(c=>esc(val(r,c[0]))).join(','))).join('\n');
  const b=new Blob([head+body],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');
  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-document.getElementById('exf').onclick=()=>csv(filt(),`la_river_${scope()}_gap_crashes_${radius()}mi_${y0e.value}-${y1e.value}.csv`);
-document.getElementById('exa').onclick=()=>csv(D,'la_river_metro_segments_crashes_all.csv');
 const modal=document.getElementById('modal');
 document.getElementById('exs').onclick=()=>modal.classList.add('on');
 document.getElementById('mclose').onclick=()=>modal.classList.remove('on');
